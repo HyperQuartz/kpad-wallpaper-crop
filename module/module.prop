@@ -1,0 +1,6 @@
+id=kpad_wallpaper_crop
+name=K Pad Wallpaper Crop
+version=v1.0.0
+versionCode=10
+author=kpad
+description=HyperOS 4 平板壁纸原生分辨率渲染（竖屏 1880×3008）、横竖屏独立焦点裁切/缩放，以及旋转零跳变（位图热缓存 + finishDrawing 同步屏障）。
