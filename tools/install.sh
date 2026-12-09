@@ -2,7 +2,7 @@
 # One-click installer for kpad-wallpaper-crop via adb + KernelSU / SukiSU / Magisk.
 set -euo pipefail
 
-REPO="MakeHyperLikeIos/kpad-wallpaper-crop"
+REPO="HyperQuartz/kpad-wallpaper-crop"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PROP_VER="$(sed -n 's/^version=//p' "$ROOT/module/module.prop" 2>/dev/null | head -n 1 || true)"
 TAG="${KPAD_TAG:-${PROP_VER:-v2.0.0}}"
