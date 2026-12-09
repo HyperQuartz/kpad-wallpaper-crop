@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
+# One-click installer for kpad-wallpaper-crop via adb + KernelSU / SukiSU / Magisk.
 set -euo pipefail
 
+REPO="MakeHyperLikeIos/kpad-wallpaper-crop"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-PROP_VER="$(sed -n 's/^version=//p' "$ROOT/module/module.prop" | head -n 1 || echo "v0.1.0")"
+PROP_VER="$(sed -n 's/^version=//p' "$ROOT/module/module.prop" 2>/dev/null | head -n 1 || true)"
+TAG="${KPAD_TAG:-${PROP_VER:-v2.0.0}}"
 NO_REBOOT=0
 
 for arg in "$@"; do
@@ -12,12 +15,25 @@ for arg in "$@"; do
   esac
 done
 
-ZIP_NAME="kpad-wallpaper-crop-${PROP_VER}.zip"
+ZIP_NAME="kpad-wallpaper-crop-${TAG}.zip"
 LOCAL_ZIP="$ROOT/dist/$ZIP_NAME"
-[ -f "$LOCAL_ZIP" ] || { echo "Zip not found: $LOCAL_ZIP (run tools/build.sh first)" >&2; exit 1; }
-
 ADB="${ADB:-adb}"
 export MSYS_NO_PATHCONV=1
+
+if [ ! -f "$LOCAL_ZIP" ]; then
+  mkdir -p "$ROOT/dist"
+  if command -v gh >/dev/null 2>&1; then
+    echo "Downloading $ZIP_NAME from GitHub Release ($TAG)..."
+    gh release download "$TAG" -R "$REPO" -p "$ZIP_NAME" -D "$ROOT/dist"
+  elif command -v curl >/dev/null 2>&1; then
+    URL="https://github.com/$REPO/releases/download/$TAG/$ZIP_NAME"
+    echo "Downloading $ZIP_NAME from $URL..."
+    curl -fsSL -o "$LOCAL_ZIP" "$URL"
+  else
+    echo "Local zip not found: $LOCAL_ZIP (install gh or curl)" >&2
+    exit 1
+  fi
+fi
 
 "$ADB" wait-for-device
 REMOTE_ZIP="/data/local/tmp/$ZIP_NAME"

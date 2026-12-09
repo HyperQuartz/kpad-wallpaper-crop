@@ -66,7 +66,7 @@ cd "$ROOT"
 "$STRIP" --strip-unneeded "build/zygisk/arm64-v8a.so"
 echo "built: $ROOT/build/zygisk/arm64-v8a.so ($(stat -c %s "$ROOT/build/zygisk/arm64-v8a.so") bytes)"
 
-PROP_VER="$(sed -n 's/^version=//p' "$ROOT/module/module.prop" | head -n 1 || echo "v1.0.0")"
+PROP_VER="$(sed -n 's/^version=//p' "$ROOT/module/module.prop" | head -n 1 || echo "v2.0.0")"
 OUT_ZIP="$ROOT/dist/kpad-wallpaper-crop-${PROP_VER}.zip"
 rm -f "$OUT_ZIP"
 
@@ -84,12 +84,15 @@ root, out_zip = sys.argv[1], sys.argv[2]
 
 def add_file(zf, src_path, arcname, mode=0o644):
     data = open(src_path, "rb").read()
+    if arcname.endswith(".sh"):
+        data = data.replace(b"\r\n", b"\n")
     zi = zipfile.ZipInfo(arcname)
     zi.external_attr = (mode & 0xFFFF) << 16
     zf.writestr(zi, data)
 
 with zipfile.ZipFile(out_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
     add_file(zf, os.path.join(root, "module", "module.prop"), "module.prop", 0o644)
+    add_file(zf, os.path.join(root, "module", "customize.sh"), "customize.sh", 0o644)
     add_file(zf, os.path.join(root, "build", "zygisk", "arm64-v8a.so"), "zygisk/arm64-v8a.so", 0o644)
 print(f"packaged: {out_zip} ({os.path.getsize(out_zip)} bytes)")
 PY
