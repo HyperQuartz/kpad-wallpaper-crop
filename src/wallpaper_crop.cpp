@@ -104,7 +104,8 @@ CropConfig get_config() {
     uint32_t serial = __system_property_area_serial();
     std::lock_guard<std::mutex> lock(g_cfg_mu);
     if (serial != g_last_serial.load(std::memory_order_relaxed)) {
-        g_cfg.en = prop_int_cfg("debug.kpad.wp.en", "persist.kpad.wp.en", 1);
+        const int suite_en = prop_int_cfg("debug.kpad.suite.en", "persist.kpad.suite.en", 1);
+        g_cfg.en = (suite_en != 0) ? prop_int_cfg("debug.kpad.wp.en", "persist.kpad.wp.en", 1) : 0;
         g_cfg.native = prop_int_cfg("debug.kpad.wp.native", "persist.kpad.wp.native", 1);
         g_cfg.cache = prop_int_cfg("debug.kpad.wp.cache", "persist.kpad.wp.cache", 1);
         g_cfg.sync_ms = std::clamp(

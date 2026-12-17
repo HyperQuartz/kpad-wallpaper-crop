@@ -44,9 +44,13 @@ done
 if [ -x "$NDKBIN/clang++.exe" ]; then
   CXX="$NDKBIN/clang++.exe"
   STRIP="$NDKBIN/llvm-strip.exe"
+  READELF="$NDKBIN/llvm-readelf.exe"
+  NM="$NDKBIN/llvm-nm.exe"
 else
   CXX="$NDKBIN/clang++"
   STRIP="$NDKBIN/llvm-strip"
+  READELF="$NDKBIN/llvm-readelf"
+  NM="$NDKBIN/llvm-nm"
 fi
 
 mkdir -p "$ROOT/build/zygisk" "$ROOT/dist"
@@ -54,17 +58,29 @@ cd "$ROOT"
 
 "$CXX" \
   --target=aarch64-linux-android26 \
-  -shared -fPIC -O2 -std=c++17 \
+  -shared -fPIC -O3 -flto=thin -std=c++17 \
+  -fno-exceptions -fno-rtti \
+  -fvisibility=hidden -fvisibility-inlines-hidden \
   -ffunction-sections -fdata-sections \
+  -mbranch-protection=standard \
   -Wall -Wextra \
   -I"src" \
   "src/wallpaper_crop.cpp" \
   -o "build/zygisk/arm64-v8a.so" \
   -llog -static-libstdc++ \
-  -Wl,--gc-sections -Wl,--no-undefined
+  -Wl,--gc-sections -Wl,--icf=safe -Wl,--exclude-libs,ALL \
+  -Wl,-z,max-page-size=16384 -Wl,--version-script=src/exports.map -Wl,--no-undefined
 
-"$STRIP" --strip-unneeded "build/zygisk/arm64-v8a.so"
+"$STRIP" --strip-all "build/zygisk/arm64-v8a.so"
 echo "built: $ROOT/build/zygisk/arm64-v8a.so ($(stat -c %s "$ROOT/build/zygisk/arm64-v8a.so") bytes)"
+
+if [ -x "$NM" ]; then
+  EXPORTS="$("$NM" -D --defined-only "build/zygisk/arm64-v8a.so" | awk '{print $NF}' | tr '\n' ',' | sed 's/,$//')"
+  [ "$EXPORTS" = "zygisk_module_entry" ] || { echo "ELF export check failed: $EXPORTS" >&2; exit 1; }
+fi
+if [ -x "$READELF" ]; then
+  "$READELF" -l "build/zygisk/arm64-v8a.so" | awk '/LOAD/ { align=$NF; if (strtonum(align) < 16384) { print "BAD ALIGN: " $0 > "/dev/stderr"; exit 1 } }'
+fi
 
 PROP_VER="$(sed -n 's/^version=//p' "$ROOT/module/module.prop" | head -n 1 || echo "v2.0.0")"
 OUT_ZIP="$ROOT/dist/kpad-wallpaper-crop-${PROP_VER}.zip"
@@ -93,6 +109,7 @@ def add_file(zf, src_path, arcname, mode=0o644):
 with zipfile.ZipFile(out_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
     add_file(zf, os.path.join(root, "module", "module.prop"), "module.prop", 0o644)
     add_file(zf, os.path.join(root, "module", "customize.sh"), "customize.sh", 0o644)
+    add_file(zf, os.path.join(root, "module", "post-fs-data.sh"), "post-fs-data.sh", 0o755)
     add_file(zf, os.path.join(root, "build", "zygisk", "arm64-v8a.so"), "zygisk/arm64-v8a.so", 0o644)
 print(f"packaged: {out_zip} ({os.path.getsize(out_zip)} bytes)")
 PY

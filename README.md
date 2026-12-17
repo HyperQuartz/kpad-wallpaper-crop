@@ -6,7 +6,7 @@
 
 **NyaZygisk / Zygisk 原生注入**（无需 LSPosed），解锁竖屏 `1880×3008` 原生分辨率渲染，通过 OpenGL ES PLT Hook 实现横竖屏独立焦点与缩放，并以 `finishDrawing` 同步屏障消除旋转跳变。
 
-![Version](https://img.shields.io/badge/version-v2.0.0-blue)
+![Version](https://img.shields.io/badge/version-v2.1.0-blue)
 ![Platform](https://img.shields.io/badge/HyperOS-4%20(Android%2016)-orange)
 ![Arch](https://img.shields.io/badge/arch-arm64--v8a-green)
 ![Root](https://img.shields.io/badge/Root-SukiSU%20%2F%20KernelSU%20%2B%20NyaZygisk-lightgrey)
@@ -40,16 +40,16 @@
 
 ## 📦 安装使用
 
-前往 [Releases (v2.0.0)](https://github.com/HyperQuartz/kpad-wallpaper-crop/releases/tag/v2.0.0) 下载 `kpad-wallpaper-crop-v2.0.0.zip` 与 `install.sh`：
+前往 [Releases (v2.1.0)](https://github.com/HyperQuartz/kpad-wallpaper-crop/releases/tag/v2.1.0) 下载 `kpad-wallpaper-crop-v2.1.0.zip` 与 `install.sh`：
 
 - **方式一：电脑端一键刷入**（需连接 `adb` 且已授权 Root）
   ```bash
   bash install.sh
   ```
 - **方式二：手机端直接刷入**
-  在 SukiSU / KernelSU 管理器中直接安装 `kpad-wallpaper-crop-v2.0.0.zip` 并重启，或命令行执行：
+  在 SukiSU / KernelSU 管理器中直接安装 `kpad-wallpaper-crop-v2.1.0.zip` 并重启，或命令行执行：
   ```sh
-  /data/adb/ksud module install /sdcard/Download/kpad-wallpaper-crop-v2.0.0.zip
+  /data/adb/ksud module install /sdcard/Download/kpad-wallpaper-crop-v2.1.0.zip
   reboot
   ```
 
@@ -61,7 +61,7 @@
 
 | 属性名 | 默认值 | 说明 |
 |---|---|---|
-| `en` | `1` | 总开关（`0` 关闭、`1` 开启） |
+| `en` | `1` | 总开关（`0` 关闭、`1` 开启；同时受全局 `debug.kpad.suite.en` / `persist.kpad.suite.en` 控制） |
 | `native` | `1` | 原生分辨率渲染开关 |
 | `cache` | `1` | 位图热缓存优化开关 |
 | `sync_ms` | `80` | `finishDrawing` 同步屏障最大等待时间（`0~200 ms`） |
@@ -86,11 +86,11 @@ adb shell su -c "setprop persist.kpad.wp.pfx 0.35"
 
 | 模块 | 版本 | 负责范围与联动说明 |
 |---|---|---|
-| [kpad-ipados-grid](https://github.com/HyperQuartz/kpad-ipados-grid) | `v2.0.0` | 横屏 `6×5` 居中收拢、竖屏 `5×6`、Dock 高度/间距/同心圆角、抽屉箭头隐藏、标签 `12 dp / w600` |
-| [kpad-ios-glass](https://github.com/HyperQuartz/kpad-ios-glass) | `v2.0.0` | iPadOS 26 Liquid Glass 原生着色器（锁屏/控制中心/通知中心 HWUI + 桌面 Dock/文件夹 HyOS Vulkan） |
-| [kpad-ios-fonts](https://github.com/HyperQuartz/kpad-ios-fonts) | `v2.0.0` | SF Pro Text VF + 苹方 SC 全 7 档字重（为 `grid` 桌面标签与 `statusbar` 时间提供 `Semibold 600` 字体源） |
-| [kpad-ios-statusbar](https://github.com/HyperQuartz/kpad-ios-statusbar) | `v2.0.0` | iOS 圆角胶囊电池 + 115 个同轴 SF Symbols 状态栏图标 + `Semibold 600` 时钟/日期 |
-| **[kpad-wallpaper-crop](https://github.com/HyperQuartz/kpad-wallpaper-crop)** | `v2.0.0` | **（当前仓库）** 竖屏 `1880×3008` 原生分辨率壁纸、横竖屏独立焦点/缩放与 `12 ms` 旋转零跳变 |
+| [kpad-ipados-grid](https://github.com/HyperQuartz/kpad-ipados-grid) | `v2.5.5` | 横屏 `6×5` 居中收拢、竖屏 `5×6`、Dock 高度/间距/同心圆角、抽屉箭头隐藏、标签 `12 dp / w600` |
+| [kpad-ios-glass](https://github.com/HyperQuartz/kpad-ios-glass) | `v2.6.1` | iPadOS 26 Liquid Glass 原生着色器（锁屏/控制中心/通知中心 HWUI + 桌面 Dock/文件夹 HyOS Vulkan） |
+| [kpad-ios-fonts](https://github.com/HyperQuartz/kpad-ios-fonts) | `v2.4.1` | SF Pro Text VF + 苹方 SC 全 7 档字重（为 `grid` 桌面标签与 `statusbar` / 控制中心提供 `Semibold 600` 字体源） |
+| [kpad-ios-statusbar](https://github.com/HyperQuartz/kpad-ios-statusbar) | `v2.5.1` | iOS 4 态圆角胶囊电池 + 状态栏/控制中心全套 SF Symbols + `Semibold 600` / `Medium 500` + `30 dp` 侧边距 |
+| **[kpad-wallpaper-crop](https://github.com/HyperQuartz/kpad-wallpaper-crop)** | `v2.1.0` | **（当前仓库）** 竖屏 `1880×3008` 原生分辨率壁纸、横竖屏独立焦点/缩放与 `12 ms` 旋转零跳变 |
 
 ---
 
@@ -107,7 +107,7 @@ tools/               编译打包与一键安装脚本
 需要 Android NDK 与 Python 3：
 
 ```bash
-bash tools/build.sh      # 编译 arm64-v8a.so 并生成 dist/kpad-wallpaper-crop-v2.0.0.zip
+bash tools/build.sh      # 编译 arm64-v8a.so 并生成 dist/kpad-wallpaper-crop-v2.1.0.zip
 bash tools/install.sh    # 一键刷入并重启
 ```
 
